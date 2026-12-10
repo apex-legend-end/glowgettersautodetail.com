@@ -120,13 +120,15 @@ p{margin:0 0 1em}
 .glass-row{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;max-width:780px}
 .glass{border-radius:var(--r);background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);color:#fff;transition:transform .3s var(--spring),background-color .2s}
 .glass>a,.glass>div{display:flex;flex-direction:column;gap:.2rem;height:100%;padding:1rem 1.1rem;color:inherit;text-decoration:none}
-.glass{position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.22)}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.1))}
-.glass>a,.glass>div{position:relative}
-/* real refraction where the browser can bend what is behind the glass (Chromium); everything else keeps the frosted look */
-.lg .glass{-webkit-backdrop-filter:url(#lg) blur(1.5px) saturate(1.35) brightness(1.08);backdrop-filter:url(#lg) blur(1.5px) saturate(1.35) brightness(1.08);background:rgba(255,255,255,.06)}
+.glass{position:relative;box-shadow:0 12px 30px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.18)}
+/* thin bright rim that is strongest at the top left and bottom right, like a polished glass edge */
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,255,255,.14) 38%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.7));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glass::after{content:"";position:absolute;inset:1px;border-radius:calc(var(--r) - 1px);pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.2),rgba(255,255,255,0) 34%)}
+.glass>a,.glass>div{position:relative;z-index:1}
+/* clear in the middle, bending only in a thin band at the edge, almost no blur (Chromium); other browsers keep soft frosted glass */
+.lg .glass{-webkit-backdrop-filter:url(#lg) blur(.4px) saturate(1.25) brightness(1.07);backdrop-filter:url(#lg) blur(.4px) saturate(1.25) brightness(1.07);background:rgba(255,255,255,.07);border-color:transparent}
 .glass:hover{transform:translateY(-5px);background:rgba(255,255,255,.2)}
-.lg .glass:hover{background:rgba(255,255,255,.1)}
+.lg .glass:hover{background:rgba(255,255,255,.12)}
 .g-num{font-size:1.9rem;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
 .g-l{font-size:.92rem;color:#e8edf6;line-height:1.3}
 .glass .stars{margin-top:.2rem}
@@ -159,6 +161,10 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
 .section.alt{background:var(--alt)}
 .sec-head{margin-bottom:2rem}
 .sec-head p{color:var(--muted);margin:0}
+/* line draw: a short red rule draws itself under each section heading */
+.sec-head h2::after{content:"";display:block;width:3rem;height:3px;margin-top:.55rem;background:var(--red);transform-origin:left}
+.js .sec-head.rv:not(.in) h2::after{transform:scaleX(0)}
+.js .sec-head.rv.in h2::after{transition:transform .6s cubic-bezier(.65,0,.2,1) .25s}
 .quote-sec{background:var(--navy);color:#fff}
 .quote-sec .quote{padding-bottom:.2rem}
 .quote{margin:0 auto;font-size:clamp(1.4rem,3vw,2.1rem);font-weight:500;line-height:1.35}
@@ -261,6 +267,13 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
 .slide.back .slide-fill{transition:width .5s var(--spring)}
 .slide.nudge .slide-knob{animation:nudge .6s var(--out)}
 @keyframes nudge{40%{transform:translateX(26px)}}
+/* impact shake when the slider lands, droplets burst out */
+.slide.shake{animation:thud .38s linear}
+@keyframes thud{0%{transform:translate(0,0)}15%{transform:translate(-5px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-3px,1px)}60%{transform:translate(2px,-1px)}80%{transform:translate(-1px,0)}100%{transform:none}}
+.burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:300}
+.burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#dbe8ff;box-shadow:inset -1px -1px 1px rgba(10,22,48,.25);animation:drop .65s cubic-bezier(.2,.7,.3,1) both}
+.burst.ok i{background:#bfe8d1}
+@keyframes drop{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
 .slide.done .slide-fill{background:#1f7a4d}
 .slide.done .slide-label{opacity:1;padding-left:0;color:#fff;background:none;animation:none;-webkit-text-fill-color:#fff}
 .slide.done .slide-knob{transform:translateX(var(--sx)) scale(.9);opacity:0;transition:opacity .2s}
@@ -418,6 +431,9 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
   .js .rv,.js .row.rv .mask,.js .row.rv .mask img{opacity:1;transform:none;clip-path:none}
   .js .hl-shine{clip-path:none}
   .hl-glare{display:none}
+  .js .sec-head.rv:not(.in) h2::after{transform:none}
+  .slide.shake{animation:none}
+  .burst{display:none}
   .pkg:hover,.contact-card:hover{transform:none}
   .slide-label{animation:none;color:#c9d3e8;-webkit-text-fill-color:#c9d3e8;background:none}
   .slide.back .slide-knob,.slide.back .slide-fill{transition:none}

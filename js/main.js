@@ -185,6 +185,22 @@
     });
   }
 
+  // ---- Burst: a handful of water droplets fly out from a point
+  function burst(el, ok) {
+    if (reduce) return;
+    var r = el.getBoundingClientRect(), g = doc.createElement('div');
+    g.className = 'burst' + (ok ? ' ok' : '');
+    g.style.left = (r.left + r.width / 2) + 'px'; g.style.top = (r.top + r.height / 2) + 'px';
+    for (var i = 0; i < 10; i++) {
+      var a = (i / 10) * Math.PI * 2 + Math.random() * 0.5, d = 28 + Math.random() * 34, dot = doc.createElement('i');
+      dot.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px');
+      dot.style.setProperty('--dy', (Math.sin(a) * d - 8).toFixed(0) + 'px');
+      dot.style.animationDelay = (Math.random() * 0.06).toFixed(2) + 's';
+      g.appendChild(dot);
+    }
+    doc.body.appendChild(g); setTimeout(function () { g.remove(); }, 900);
+  }
+
   // ---- Slide to book: drag the knob across, or press Enter on it
   doc.querySelectorAll('[data-slide]').forEach(function (box) {
     var knob = box.querySelector('.slide-knob'), href = box.getAttribute('data-href');
@@ -195,6 +211,8 @@
       if (finished) return; finished = true;
       box.classList.add('back'); set(max()); box.classList.add('done');
       box.querySelector('.slide-label').textContent = 'Opening the booking page';
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+      burst(box, true);
       window.open(href, '_blank', 'noopener');
       setTimeout(function () {
         box.classList.remove('done'); set(0); finished = false;
@@ -237,6 +255,7 @@
         b.classList.add('done');
         label.textContent = 'Copied';
         var chip = doc.createElement('span'); chip.className = 'chip'; chip.setAttribute('aria-hidden', 'true'); chip.textContent = text;
+        burst(b, true);
         b.appendChild(chip); setTimeout(function () { chip.remove(); }, 1600);
         if (live) live.textContent = 'Copied the ' + b.getAttribute('data-label') + '.';
         setTimeout(function () { b.classList.remove('done'); label.textContent = original; }, 1800);
