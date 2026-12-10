@@ -255,27 +255,6 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
 .cta-band h2{margin-bottom:.2em}
 .cta-band p{margin:0;color:#b9c4dc}
 .cta-btns{display:flex;gap:.8rem;flex-wrap:wrap}
-/* slide to book */
-.slide{--sx:0px;position:relative;z-index:3;flex:1 1 100%;max-width:420px;height:60px;border-radius:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.slide-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--sx) + 56px);background:var(--red);border-radius:30px;opacity:.9}
-.slide-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:56px;font-weight:600;letter-spacing:.02em;color:transparent;background:linear-gradient(100deg,#9fb0cf 35%,#fff 50%,#9fb0cf 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:slideshine 3.2s linear infinite;opacity:calc(1 - var(--sx) / 140px)}
-@keyframes slideshine{from{background-position:120% 0}to{background-position:-120% 0}}
-.slide-knob{position:absolute;left:4px;top:4px;width:50px;height:50px;border-radius:25px;border:0;background:#fff;color:var(--navy);display:grid;place-items:center;cursor:grab;touch-action:none;transform:translateX(var(--sx));box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.slide-knob:active{cursor:grabbing}
-.slide.back .slide-knob{transition:transform .5s var(--spring)}
-.slide.back .slide-fill{transition:width .5s var(--spring)}
-.slide.nudge .slide-knob{animation:nudge .6s var(--out)}
-@keyframes nudge{40%{transform:translateX(26px)}}
-/* impact shake when the slider lands, droplets burst out */
-.slide.shake{animation:thud .38s linear}
-@keyframes thud{0%{transform:translate(0,0)}15%{transform:translate(-5px,2px)}30%{transform:translate(4px,-2px)}45%{transform:translate(-3px,1px)}60%{transform:translate(2px,-1px)}80%{transform:translate(-1px,0)}100%{transform:none}}
-.burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:300}
-.burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#dbe8ff;box-shadow:inset -1px -1px 1px rgba(10,22,48,.25);animation:drop .65s cubic-bezier(.2,.7,.3,1) both}
-.burst.ok i{background:#bfe8d1}
-@keyframes drop{from{opacity:1;transform:translate(0,0) scale(1)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
-.slide.done .slide-fill{background:#1f7a4d}
-.slide.done .slide-label{opacity:1;padding-left:0;color:#fff;background:none;animation:none;-webkit-text-fill-color:#fff}
-.slide.done .slide-knob{transform:translateX(var(--sx)) scale(.9);opacity:0;transition:opacity .2s}
 /* copy chip that pops out of the button */
 .copy-btn{position:relative}
 .chip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px) scale(.7);transform-origin:50% 100%;opacity:0;white-space:nowrap;background:#1f7a4d;color:#fff;border-radius:var(--r);padding:.35rem .7rem;font-size:.9rem;font-weight:600;pointer-events:none;animation:chip 1.5s both}
@@ -414,7 +393,6 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
   .glass-row{grid-template-columns:repeat(2,minmax(0,1fr))}
   .g-num{font-size:1.6rem}
   .cta-btns,.cta-btns .btn{width:100%}
-  .slide{max-width:none}
   .hero h1{max-width:none}
   .menu-label{display:none}
   .menu-btn{padding:0 .85rem}
@@ -428,11 +406,8 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
   .js .hl-shine{clip-path:none}
   .hl-glare{display:none}
   .js .sec-head.rv:not(.in) h2::after{transform:none}
-  .slide.shake{animation:none}
   .burst{display:none}
   .pkg:hover,.contact-card:hover{transform:none}
-  .slide-label{animation:none;color:#c9d3e8;-webkit-text-fill-color:#c9d3e8;background:none}
-  .slide.back .slide-knob,.slide.back .slide-fill{transition:none}
   .page-hero::after,.cta-band::after{animation:none;display:none}
   .js .hero:not(.ready) .w>span{transform:none}
   .js .hero:not(.ready) .hero-in>:not(h1),.js .hero:not(.ready) .glass{opacity:1}

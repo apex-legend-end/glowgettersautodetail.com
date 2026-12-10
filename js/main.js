@@ -201,47 +201,6 @@
     doc.body.appendChild(g); setTimeout(function () { g.remove(); }, 900);
   }
 
-  // ---- Slide to book: drag the knob across, or press Enter on it
-  doc.querySelectorAll('[data-slide]').forEach(function (box) {
-    var knob = box.querySelector('.slide-knob'), href = box.getAttribute('data-href');
-    var x = 0, startX = 0, startPx = 0, dragging = false, moved = false, finished = false;
-    var max = function () { return box.clientWidth - knob.offsetWidth - 8; };
-    var set = function (v) { x = Math.max(0, Math.min(max(), v)); box.style.setProperty('--sx', x + 'px'); };
-    var finish = function () {
-      if (finished) return; finished = true;
-      box.classList.add('back'); set(max()); box.classList.add('done');
-      box.querySelector('.slide-label').textContent = 'Opening the booking page';
-      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
-      burst(box, true);
-      window.open(href, '_blank', 'noopener');
-      setTimeout(function () {
-        box.classList.remove('done'); set(0); finished = false;
-        box.querySelector('.slide-label').textContent = 'Slide to book';
-      }, 2200);
-    };
-    knob.addEventListener('pointerdown', function (ev) {
-      if (finished) return;
-      dragging = true; moved = false; startX = ev.clientX; startPx = x;
-      box.classList.remove('back', 'nudge'); knob.setPointerCapture(ev.pointerId);
-    });
-    knob.addEventListener('pointermove', function (ev) {
-      if (!dragging) return;
-      if (Math.abs(ev.clientX - startX) > 3) moved = true;
-      set(startPx + ev.clientX - startX);
-    });
-    var release = function () {
-      if (!dragging) return; dragging = false;
-      if (x > max() * 0.85) { finish(); } else { box.classList.add('back'); set(0); }
-    };
-    knob.addEventListener('pointerup', release);
-    knob.addEventListener('pointercancel', release);
-    knob.addEventListener('click', function (ev) {
-      if (moved) { moved = false; return; }
-      if (ev.detail === 0) { finish(); return; }          // keyboard or assistive tech
-      box.classList.remove('nudge'); void box.offsetWidth; box.classList.add('nudge');   // a tap only shows how
-    });
-  });
-
   // ---- Copy buttons with a pulse to confirm
   var live = doc.getElementById('copy-live');
   doc.querySelectorAll('.copy-btn').forEach(function (b) {
