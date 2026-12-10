@@ -16,12 +16,18 @@
   var defs = document.createElement('div');
   defs.setAttribute('aria-hidden', 'true');
   defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-  defs.innerHTML = '<svg width="0" height="0" focusable="false">' +
-    [['s', 7], ['m', 13], ['l', 22]].map(function (p) {
-      return '<filter id="lens-' + p[0] + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
-        '<feImage href="' + href + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="m"/>' +
-        '<feDisplacementMap in="SourceGraphic" in2="m" scale="' + p[1] + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
-    }).join('') + '</svg>';
+  var mats = { r: '1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0', g: '0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0', b: '0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0' };
+  var spread = { r: 0.88, g: 1, b: 1.14 };
+  function prism(id, base) {   // red, green and blue bend by different amounts, so the rim splits light like a prism
+    var f = '<filter id="lens-' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+      '<feImage href="' + href + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="m"/>';
+    ['r', 'g', 'b'].forEach(function (c) {
+      f += '<feDisplacementMap in="SourceGraphic" in2="m" scale="' + (base * spread[c]).toFixed(1) + '" xChannelSelector="R" yChannelSelector="G" result="d' + c + '"/>' +
+        '<feColorMatrix in="d' + c + '" type="matrix" values="' + mats[c] + '" result="c' + c + '"/>';
+    });
+    return f + '<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen"/></filter>';
+  }
+  defs.innerHTML = '<svg width="0" height="0" focusable="false">' + prism('s', 7) + prism('m', 13) + prism('l', 22) + '</svg>';
   document.body.appendChild(defs);
 
   function rnd(a, b) { return a + Math.random() * (b - a); }
