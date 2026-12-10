@@ -174,6 +174,17 @@
     counters.forEach(countUp);
   }
 
+  // ---- Cards: remember where the pointer is so the soft light can follow it
+  if (!reduce && window.matchMedia('(hover: hover)').matches) {
+    doc.querySelectorAll('.pkg, .contact-card').forEach(function (c) {
+      c.addEventListener('pointermove', function (ev) {
+        var r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      });
+    });
+  }
+
   // ---- Slide to book: drag the knob across, or press Enter on it
   doc.querySelectorAll('[data-slide]').forEach(function (box) {
     var knob = box.querySelector('.slide-knob'), href = box.getAttribute('data-href');

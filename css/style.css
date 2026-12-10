@@ -270,6 +270,14 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
 .contact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
 .contact-card{display:flex;flex-direction:column;justify-content:space-between;gap:1rem;padding:1.5rem;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);transition:border-color .2s}
 .contact-card:hover{border-color:var(--red)}
+/* cards: soft light follows the cursor, card lifts on a spring */
+.pkg,.contact-card{position:relative;transition:border-color .2s,transform .35s var(--spring),box-shadow .3s}
+.pkg::after,.contact-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle 190px at var(--mx,50%) var(--my,50%),rgba(10,22,48,.07),rgba(10,22,48,0) 70%)}
+@media (hover:hover){
+  .pkg:hover,.contact-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(10,22,48,.10),inset 0 1px 0 #fff;border-color:#c9ccd6}
+  .contact-card:hover{border-color:var(--red)}
+  .pkg:hover::after,.contact-card:hover::after{opacity:1}
+}
 .cc-main{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;text-decoration:none}
 .cc-main .ico{width:2rem;height:2rem;color:var(--red);margin-bottom:.4rem}
 .cc-l{text-transform:uppercase;letter-spacing:.1em;font-size:.85rem;color:var(--muted);font-weight:600}
@@ -401,6 +409,7 @@ main>section:not(.hero):not(.page-hero),.site-footer{position:relative;margin-to
   .js .rv,.js .row.rv .mask,.js .row.rv .mask img{opacity:1;transform:none;clip-path:none}
   .js .hl-shine{clip-path:none}
   .hl-glare{display:none}
+  .pkg:hover,.contact-card:hover{transform:none}
   .slide-label{animation:none;color:#c9d3e8;-webkit-text-fill-color:#c9d3e8;background:none}
   .slide.back .slide-knob,.slide.back .slide-fill{transition:none}
   .page-hero::after,.cta-band::after{animation:none;display:none}
