@@ -1,78 +1,84 @@
-/* Water beads on fresh paint: a quiet live background for the dark bands.
-   Beads form, catch the light, and a few slide down. Paused off-screen, still under reduced motion. */
+/* Glass water beads: real lenses. Whatever sits behind a bead (text, buttons, the band itself)
+   is bent and magnified through it. Chromium gets the true refraction; other browsers get clear, slightly blurred glass.
+   Beads form, a few slide down, all of it is still under reduced motion and paused off-screen. */
 (function () {
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var hosts = document.querySelectorAll('.page-hero, .cta-band');
   if (!hosts.length) return;
 
-  hosts.forEach(function (host) {
-    var cv = document.createElement('canvas');
-    cv.className = 'beads';
-    cv.setAttribute('aria-hidden', 'true');
-    host.insertBefore(cv, host.firstChild);
-    var ctx = cv.getContext('2d');
-    var w = 0, h = 0, dpr = 1, beads = [], raf = 0, visible = false, last = 0;
+  // lens map: pulls the middle outward and bends harder toward the rim
+  var map = '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" preserveAspectRatio="none"><defs>' +
+    '<linearGradient id="r" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f00"/><stop offset=".22" stop-color="#b00"/><stop offset=".5" stop-color="#800"/><stop offset=".78" stop-color="#500"/><stop offset="1" stop-color="#000"/></linearGradient>' +
+    '<linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0f0"/><stop offset=".22" stop-color="#0b0"/><stop offset=".5" stop-color="#080"/><stop offset=".78" stop-color="#050"/><stop offset="1" stop-color="#000"/></linearGradient></defs>' +
+    '<rect width="100" height="100" fill="#000"/><rect width="100" height="100" fill="url(#r)"/><rect width="100" height="100" fill="url(#g)" style="mix-blend-mode:screen"/></svg>';
+  var href = 'data:image/svg+xml,' + encodeURIComponent(map);
+  var defs = document.createElement('div');
+  defs.setAttribute('aria-hidden', 'true');
+  defs.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  defs.innerHTML = '<svg width="0" height="0" focusable="false">' +
+    [['s', 7], ['m', 13], ['l', 22]].map(function (p) {
+      return '<filter id="lens-' + p[0] + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+        '<feImage href="' + href + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="m"/>' +
+        '<feDisplacementMap in="SourceGraphic" in2="m" scale="' + p[1] + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
+    }).join('') + '</svg>';
+  document.body.appendChild(defs);
 
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function make(fresh) {
-      var big = Math.random() < 0.18;
-      return {
-        x: rnd(0, w), y: rnd(0, h), r: big ? rnd(9, 15) : rnd(2.5, 8),
-        age: fresh ? 0 : rnd(0, 6), delay: rnd(0, 5), vy: 0, sliding: false, y0: 0, wait: rnd(4, 20)
-      };
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+
+  hosts.forEach(function (host) {
+    var layer = document.createElement('div');
+    layer.className = 'beads';
+    layer.setAttribute('aria-hidden', 'true');
+    host.appendChild(layer);
+    var beads = [], raf = 0, visible = false, last = 0, timer = 0;
+
+    function place(b, first) {
+      var w = host.clientWidth, h = host.clientHeight, d = b.d;
+      b.x = rnd(0, Math.max(1, w - d)); b.y = rnd(0, Math.max(1, h - d)); b.vy = 0; b.sliding = false; b.off = 0;
+      b.el.style.left = b.x + 'px'; b.el.style.top = b.y + 'px'; b.el.style.transform = '';
+      b.el.style.animationDelay = (first ? rnd(0, 4) : 0.1) + 's';
+      b.el.classList.remove('in'); void b.el.offsetWidth; b.el.classList.add('in');
     }
-    function size() {
-      var b = host.getBoundingClientRect();
-      w = Math.max(1, b.width); h = Math.max(1, b.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var n = Math.round(Math.min(46, Math.max(14, (w * h) / 9000)));
-      beads = []; for (var i = 0; i < n; i++) beads.push(make(false));
-      draw(0);
-    }
-    function bead(b, a) {
-      var x = b.x, y = b.y, r = b.r;
-      if (b.sliding && b.y - b.y0 > r) {            // wet trail behind a sliding bead
-        var g = ctx.createLinearGradient(0, b.y0, 0, y);
-        g.addColorStop(0, 'rgba(190,215,255,0)'); g.addColorStop(1, 'rgba(190,215,255,' + (0.10 * a) + ')');
-        ctx.fillStyle = g; ctx.fillRect(x - r * 0.28, b.y0, r * 0.56, y - b.y0);
-      }
-      ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832);
-      ctx.fillStyle = 'rgba(170,200,255,' + (0.07 * a) + ')'; ctx.fill();
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,' + (0.16 * a) + ')'; ctx.stroke();
-      // soft light gathered along the lower rim
-      ctx.beginPath(); ctx.arc(x, y, r * 0.78, 0.25 * Math.PI, 0.85 * Math.PI);
-      ctx.lineWidth = Math.max(1, r * 0.16); ctx.strokeStyle = 'rgba(210,228,255,' + (0.22 * a) + ')'; ctx.stroke();
-      // bright highlight, upper left
-      ctx.beginPath(); ctx.ellipse(x - r * 0.35, y - r * 0.4, r * 0.24, r * 0.16, -0.6, 0, 6.2832);
-      ctx.fillStyle = 'rgba(255,255,255,' + (0.8 * a) + ')'; ctx.fill();
-    }
-    function draw(dt) {
-      ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < beads.length; i++) {
-        var b = beads[i];
-        if (dt) {
-          b.age += dt;
-          if (!b.sliding && b.r > 8 && b.age > b.wait && Math.random() < dt * 0.05) { b.sliding = true; b.y0 = b.y; }
-          if (b.sliding) { b.vy = Math.min(b.vy + dt * 38, 85); b.y += b.vy * dt; if (b.y - b.r > h) beads[i] = b = make(true); }
-        }
-        var a = Math.max(0, Math.min(1, (b.age - b.delay) / 1.4));
-        if (a > 0) bead(b, a);
+    function build() {
+      layer.innerHTML = ''; beads = [];
+      var w = host.clientWidth, h = host.clientHeight;
+      var n = Math.round(Math.min(16, Math.max(5, (w * h) / 26000)));
+      for (var i = 0; i < n; i++) {
+        var big = i % 5 === 0, mid = !big && i % 2 === 0;
+        var d = big ? rnd(24, 34) : mid ? rnd(13, 20) : rnd(7, 11);
+        var el = document.createElement('i');
+        el.className = 'bead ' + (big ? 'l' : mid ? 'm' : 's');
+        el.style.width = el.style.height = d + 'px';
+        layer.appendChild(el);
+        var b = { el: el, d: d, big: big };
+        beads.push(b); place(b, true);
+        if (reduce) { el.style.animation = 'none'; el.style.opacity = 1; }
       }
     }
     function frame(t) {
       raf = 0; if (!visible) return;
       var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
-      draw(dt); raf = requestAnimationFrame(frame);
+      var h = host.clientHeight, moving = false;
+      beads.forEach(function (b) {
+        if (!b.sliding) return; moving = true;
+        b.vy = Math.min(b.vy + dt * 40, 90); b.off += b.vy * dt;
+        b.el.style.transform = 'translate3d(0,' + b.off.toFixed(1) + 'px,0)';
+        if (b.y + b.off > h) place(b, false);
+      });
+      if (moving) raf = requestAnimationFrame(frame); else last = 0;
     }
-    function start() { if (!raf && visible && !reduce) { last = 0; raf = requestAnimationFrame(frame); } }
-
-    if (reduce) { beads = []; }
-    size();
-    if (reduce) { beads.forEach(function (b) { b.age = 99; b.delay = 0; }); draw(0); }
-    if (window.ResizeObserver) { var ro = new ResizeObserver(function () { size(); if (reduce) { beads.forEach(function (b) { b.age = 99; b.delay = 0; }); draw(0); } }); ro.observe(host); }
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }, { rootMargin: '80px' }).observe(host);
+    function nudge() {
+      if (!visible || reduce) return;
+      var still = beads.filter(function (b) { return b.big && !b.sliding; });
+      if (still.length) { still[Math.floor(Math.random() * still.length)].sliding = true; if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+    }
+    build();
+    if (window.ResizeObserver) { var w0 = host.clientWidth; new ResizeObserver(function () { if (Math.abs(host.clientWidth - w0) > 40) { w0 = host.clientWidth; build(); } }).observe(host); }
+    new IntersectionObserver(function (es) {
+      visible = es[0].isIntersecting;
+      if (visible && !timer && !reduce) timer = setInterval(nudge, 3800);
+      if (!visible && timer) { clearInterval(timer); timer = 0; }
+    }, { rootMargin: '80px' }).observe(host);
   });
 })();
