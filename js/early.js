@@ -25,3 +25,4 @@ document.documentElement.classList.add('js');
     });
   });
 })();
+try{var b=navigator.userAgentData&&navigator.userAgentData.brands;if(b&&b.some(function(x){return /Chromium/.test(x.brand)}))document.documentElement.classList.add('lg')}catch(e){}
