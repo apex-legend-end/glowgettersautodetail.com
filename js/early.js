@@ -21,7 +21,7 @@ document.documentElement.classList.add('js');
     ev.viewTransition.ready.then(function(){
       document.documentElement.animate(
         {clipPath:['circle(0px at '+x+'px '+y+'px)','circle('+r+'px at '+x+'px '+y+'px)']},
-        {duration:420,easing:'cubic-bezier(.2,.7,.2,1)',pseudoElement:'::view-transition-new(root)'});
+        {duration:340,easing:'cubic-bezier(.2,.7,.2,1)',pseudoElement:'::view-transition-new(root)'});
     });
   });
 })();
