@@ -278,14 +278,6 @@
     t.classList.add('cloned');
   })();
 
-  /* ---------------- drag to wash ---------------- */
-  (function compare() {
-    $$('[data-cmp]').forEach(function (box) {
-      var r = $('input', box);
-      function set() { box.style.setProperty('--x', r.value + '%'); }
-      r.addEventListener('input', set); set();
-    });
-  })();
 
   /* ---------------- light that follows the pointer on package rows ---------------- */
   (function spot() {
