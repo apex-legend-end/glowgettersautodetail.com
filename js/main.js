@@ -84,7 +84,7 @@
     var sec = $('[data-wash]');
     if (!sec) return;
     var canvas = $('#wash-canvas'), dImg = $('.wash-dirty', sec), cImg = $('.wash-clean', sec);
-    var DELAY = 0, DUR = 650;   /* ms: the wash starts the moment the page is ready */
+    var DELAY = 0, DUR = 1400;   /* ms: the wash starts the moment the page is ready */
     var p = 0, raf = 0, gl = null, ready = false, t0 = 0, started = false;
 
     function ease(x) { return .5 * x + .5 * x * x * (3 - 2 * x); }  /* mostly steady, so it moves right away */
