@@ -79,25 +79,35 @@
     window.requestAnimationFrame(step);
   }
 
-  /* ---------------- dirty car that washes clean as you scroll ---------------- */
+  /* ---------------- dirty car that washes itself clean when the page opens ---------------- */
   (function wash() {
     var sec = $('[data-wash]');
     if (!sec) return;
-    var stick = $('.wash-stick', sec), canvas = $('#wash-canvas'), dImg = $('.wash-dirty', sec), cImg = $('.wash-clean', sec);
-    var target = 0, cur = 0, raf = 0, gl = null, ready = false;
+    var canvas = $('#wash-canvas'), dImg = $('.wash-dirty', sec), cImg = $('.wash-clean', sec);
+    var DELAY = 900, DUR = 3800;   /* ms: a short beat on the dirty car, then the wash */
+    var p = 0, raf = 0, gl = null, ready = false, t0 = 0, started = false;
 
-    function scrollP() {
-      var r = sec.getBoundingClientRect();
-      var total = sec.offsetHeight - stick.offsetHeight;
-      return total > 0 ? clamp(-r.top / total, 0, 1) : 0;
-    }
     function ease(x) { return x * x * (3 - 2 * x); }
 
-    /* simple version: cross-fade by scroll (reduced motion, or no WebGL) */
-    function applyFallback(p) {
-      sec.style.setProperty('--clean', ease(clamp((p - .08) / .8, 0, 1)).toFixed(3));
+    /* draw one frame at progress v (0 = dirty, 1 = clean) */
+    function show(v) {
+      if (gl && ready) { gl.g.uniform1f(gl.uP, v); gl.g.drawArrays(gl.g.TRIANGLE_STRIP, 0, 4); }
+      else sec.style.setProperty('--clean', v.toFixed(3));
     }
-    function setState(p) { sec.classList.toggle('washed', p > .12); }
+    function done() { p = 1; show(1); sec.classList.add('washed'); }
+    function frame(now) {
+      raf = 0;
+      var t = clamp((now - t0) / DUR, 0, 1);
+      p = ease(t);
+      show(p);
+      if (t < 1) raf = window.requestAnimationFrame(frame); else done();
+    }
+    function play() {
+      if (started) return;
+      started = true;
+      t0 = window.performance.now() + DELAY;
+      raf = window.requestAnimationFrame(frame);
+    }
 
     var FS = [
       'precision highp float;varying vec2 vUv;uniform sampler2D uD,uC;uniform float uP;uniform vec2 uScale,uCenter;',
@@ -108,7 +118,7 @@
       ' vec2 uv=(vUv-.5)*uScale+uCenter;',
       ' float run=fbm(vec2(uv.x*24.,uv.y*2.));',
       ' float f=(uv.x-.17)/.70+(1.-uv.y)*.10+(run-.5)*.24;',
-      ' float front=mix(-.16,1.28,uP);',
+      ' float front=mix(-.16,1.55,uP);',
       ' float d=front-f;',
       ' float m=smoothstep(0.,.075,d);',
       ' float band=smoothstep(-.035,0.,d)*(1.-smoothstep(0.,.13,d));',
@@ -171,42 +181,36 @@
       gl.g.uniform2f(gl.uS, sx, sy);
       gl.g.uniform2f(gl.uC, cx, cy);
     }
-    function draw() {
-      raf = 0;
-      var d = target - cur;
-      cur = Math.abs(d) < .0008 ? target : cur + d * .2;
-      if (gl && ready) { gl.g.uniform1f(gl.uP, clamp(cur / .88, 0, 1)); gl.g.drawArrays(gl.g.TRIANGLE_STRIP, 0, 4); }
-      else applyFallback(cur);
-      if (cur !== target) raf = window.requestAnimationFrame(draw);
-    }
-    function onScroll() {
-      target = scrollP(); setState(target);
-      if (!raf) raf = window.requestAnimationFrame(draw);
-    }
     function useFallback() {
       sec.classList.remove('gl'); gl = null; ready = false;
-      onScroll();
+      show(p);
     }
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () { size(); onScroll(); });
-    target = cur = scrollP(); setState(cur); applyFallback(cur);
+    window.addEventListener('resize', function () { if (gl && ready) { size(); show(p); } });
 
-    if (reduce.matches) return;
+    /* reduced motion: no animation, show the clean car straight away */
+    function skip() {
+      if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+      started = true; useFallback(); done();
+    }
+    if (reduce.matches) { skip(); return; }
+    if (reduce.addEventListener) reduce.addEventListener('change', function () { if (reduce.matches) skip(); });
+
     function whenLoaded(img) {
       return img.complete && img.naturalWidth ? Promise.resolve() : new Promise(function (ok, no) { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', no, { once: true }); });
     }
     Promise.all([whenLoaded(dImg), whenLoaded(cImg)]).then(function () {
       try {
         gl = initGL(dImg, cImg);
-        if (!gl) return;
-        sec.classList.add('gl');
-        ready = true;
-        canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); useFallback(); });
-        size(); target = cur = scrollP(); draw();
+        if (gl) {
+          sec.classList.add('gl');
+          ready = true;
+          canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); useFallback(); });
+          size(); show(0);
+        }
       } catch (err) { useFallback(); }
-    }).catch(function () {});
-    reduce.addEventListener && reduce.addEventListener('change', function () { if (reduce.matches) useFallback(); });
+      play();
+    }).catch(function () { play(); });
   })();
 
   /* ---------------- copy buttons ---------------- */
