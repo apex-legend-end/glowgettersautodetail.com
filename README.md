@@ -1,9 +1,11 @@
 # Glow Getters Auto Detailing
 
-Website for Glow Getters Auto Detailing, mobile auto detailing in Everett and Snohomish County, WA.
+Website for Glow Getters Auto Detailing, mobile car detailing in Everett and Snohomish County, WA.
 
-Plain HTML, CSS and a little JavaScript. No build step needed to view it: open `index.html`.
+Plain HTML, CSS and JavaScript. No build step is needed to publish it.
 
-- Pages: Home, Exterior, Interior, Full Detail, Ceramic Coating, About, Contact, Legal, 404
-- Booking button links to the GoHighLevel booking page
-- Phone: (425) 600-5955, email: glowgettersauto@gmail.com
+- `index.html` has a car that starts dirty and washes clean as you scroll.
+- The menu slides in and out from the left.
+- `images/dirty-*.webp` and `images/clean-*.webp` are the two versions of the hero photo.
+
+Open `index.html` through any static web server to preview it.
