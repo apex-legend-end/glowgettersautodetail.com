@@ -84,7 +84,7 @@
     var sec = $('[data-wash]');
     if (!sec) return;
     var canvas = $('#wash-canvas'), dImg = $('.wash-dirty', sec), cImg = $('.wash-clean', sec);
-    var DELAY = 900, DUR = 3800;   /* ms: a short beat on the dirty car, then the wash */
+    var DELAY = 200, DUR = 2600;   /* ms: a quick beat on the dirty car, then the wash */
     var p = 0, raf = 0, gl = null, ready = false, t0 = 0, started = false;
 
     function ease(x) { return x * x * (3 - 2 * x); }
@@ -282,6 +282,26 @@
     t.classList.add('cloned');
   })();
 
+
+  /* ---------------- touch screens: mark the one row you are reading (no tap, no sticky red) ---------------- */
+  (function mark() {
+    if (!window.matchMedia('(hover: none)').matches) return;
+    var rows = $$('.svc, .pkg'), busy = false;
+    if (!rows.length) return;
+    function update() {
+      busy = false;
+      var mid = window.innerHeight / 2, best = null, bestD = 1e9;
+      rows.forEach(function (n) {
+        var r = n.getBoundingClientRect();
+        if (r.top <= mid && r.bottom >= mid) { var d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bestD) { bestD = d; best = n; } }
+      });
+      rows.forEach(function (n) { n.classList.toggle('lit', n === best); });
+    }
+    function queue() { if (!busy) { busy = true; window.requestAnimationFrame(update); } }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    update();
+  })();
 
   /* ---------------- light that follows the pointer on package rows ---------------- */
   (function spot() {
