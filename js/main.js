@@ -84,10 +84,10 @@
     var sec = $('[data-wash]');
     if (!sec) return;
     var canvas = $('#wash-canvas'), dImg = $('.wash-dirty', sec), cImg = $('.wash-clean', sec);
-    var DELAY = 500, DUR = 1300;   /* ms: a quick beat on the dirty car, then the wash */
+    var DELAY = 0, DUR = 650;   /* ms: the wash starts the moment the page is ready */
     var p = 0, raf = 0, gl = null, ready = false, t0 = 0, started = false;
 
-    function ease(x) { return x * x * (3 - 2 * x); }
+    function ease(x) { return .5 * x + .5 * x * x * (3 - 2 * x); }  /* mostly steady, so it moves right away */
 
     /* draw one frame at progress v (0 = dirty, 1 = clean) */
     function show(v) {
@@ -118,7 +118,7 @@
       ' vec2 uv=(vUv-.5)*uScale+uCenter;',
       ' float run=fbm(vec2(uv.x*24.,uv.y*2.));',
       ' float f=(uv.x-.17)/.70+(1.-uv.y)*.10+(run-.5)*.24;',
-      ' float front=mix(-.55,1.55,uP);',
+      ' float front=mix(-.7,1.55,uP);',
       ' float d=front-f;',
       ' float m=smoothstep(0.,.075,d);',
       ' float band=smoothstep(-.035,0.,d)*(1.-smoothstep(0.,.13,d));',
